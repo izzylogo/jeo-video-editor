@@ -73,7 +73,8 @@ the moment the payoff lands. About 20 s long (13 to 30).
   (`"FAILED"`, `"SUCCESS"`). 1 to 3 words, in double quotes, on the exact frame, never typed. It
   lands on a colour flash (`add_effect`): red for a failure, a miss, a hit or a steal, green
   for a success, unless the user's script says otherwise.
-- **Identity tag ▼** (`identity_tag`): who the person is. No asterisks. On the head.
+- **Identity tag ▼** (`identity_tag`): who the person is. Never asterisks, not even when a
+  finished video shows them (`add_text` takes them off). On the head.
 - **Emotional-state tag** (`feeling_tag`): how they feel, in asterisks, above the head.
 - **Scene tag** (`scene_tag`): what one person is doing, in asterisks, on top of their head.
 - **Dialogue tag** (`dialogue`): what they say, or a line you give them from their face or

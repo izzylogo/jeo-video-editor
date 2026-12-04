@@ -1,5 +1,6 @@
 {
   "items": [
+    "Identity tags (the ▼ name labels) are never written with asterisks: if one slips in, the editor takes it off",
     "Script guide: added what the 31 guide GIFs show (red flash for a failure and green for a success on flash text, dialogue in short pieces, the two labels of a labels-only freeze coming in together, ?! and ?? marks)",
     "Claude now writes and places texts by the Mindova script guide: the five intro types, when to freeze and which freeze, flash text, scene tags, two lines of four words, and words x 10 + 20 frames on screen. Your own editing rules are kept",
     "Timeline: empty space under the last row, like CapCut, so the bottom sounds are easy to see",
