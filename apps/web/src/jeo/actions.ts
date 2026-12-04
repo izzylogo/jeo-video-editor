@@ -124,13 +124,13 @@ export const CAPTION_PRESETS: Array<{
 	sample: string;
 	hint: string;
 }> = [
-	{ id: "scene", label: "Scene text", sample: "*OPENS IT*", hint: "On-screen action, centre. 1–4 words." },
-	{ id: "narrative", label: "Narrative", sample: "EVERYONE\nRUSHES TO HIDE", hint: "Tells the story, centre, 2 lines. Up to 7 words." },
-	{ id: "quoted", label: "Quoted beat", sample: "\"BUSTED\"", hint: "Short label for a story beat, centre." },
-	{ id: "dialogue", label: "Dialogue", sample: "STOP THAT", hint: "Spoken words, no quotes. Drag it next to the speaker." },
-	{ id: "speaker", label: "Speaker + action", sample: "TEACHER:\n*COUGHS*", hint: "Small name over a big action, centre." },
-	{ id: "twist-but-then", label: "Twist line", sample: "BUT THEN...", hint: "The turn before the payoff. About 1.3 s." },
-	{ id: "twist-until", label: "Twist line", sample: "UNTIL...", hint: "The turn before the payoff. About 1.3 s." },
+	{ id: "scene", label: "Scene text", sample: "*OPENS IT*", hint: "What is happening now, centre. Up to 2 lines, 4 words a line." },
+	{ id: "narrative", label: "Narrative", sample: "EVERYONE\nRUSHES TO HIDE", hint: "Tells the story, centre. Up to 2 lines, 4 words a line." },
+	{ id: "quoted", label: "Flash text", sample: "\"FAILED\"", hint: "An instant action or the result of an attempt. 1–3 words, on the exact frame." },
+	{ id: "dialogue", label: "Dialogue", sample: "STOP THAT", hint: "What they say, no quotes. Put it under the speaker's mouth." },
+	{ id: "speaker", label: "Identity label", sample: "TEACHER:\n*COUGHS*", hint: "Name over the line, centre. For when a tag cannot sit on the person." },
+	{ id: "twist-but-then", label: "Cliffhanger", sample: "BUT THEN...", hint: "Stays on until the payoff is about to show." },
+	{ id: "twist-until", label: "Cliffhanger", sample: "UNTIL...", hint: "Stays on until the payoff is about to show." },
 ];
 
 // sized against the standard text (5.478 = CapCut 12 at 120%)

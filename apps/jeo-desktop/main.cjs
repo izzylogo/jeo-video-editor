@@ -968,7 +968,7 @@ async function prepareChatFiles({ projectId } = {}) {
 	const promptFile = path.join(dir, "system-prompt.md");
 	await fsp.writeFile(
 		promptFile,
-		`${instructions}\n\n---\n\n# The user's measured style (style/your-style.md)\n\n${style}`,
+		`${instructions}\n\n---\n\n# The user's script guide and editing rules (style/your-style.md)\n\n${style}`,
 	);
 	// one MCP config per project, so each Claude's tool calls carry its project
 	const configFile = path.join(dir, projectId ? `mcp-${String(projectId).replace(/[^a-zA-Z0-9-]/g, "")}.json` : "mcp.json");

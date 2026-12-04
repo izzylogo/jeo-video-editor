@@ -461,6 +461,8 @@ const TEXT_KINDS: Record<
 > = {
 	scene: { y: 720 },
 	narrative: { y: 720 },
+	// flash text: an instant action or the result of an attempt, in double quotes
+	flash: { y: 720 },
 	quoted: { y: 720 },
 	twist: { y: 720 },
 	dialogue: { y: 780, x: 380 },
@@ -468,6 +470,8 @@ const TEXT_KINDS: Record<
 	speaker_action: { y: 746 },
 	identity_tag: { y: 420, triangle: true },
 	feeling_tag: { y: 390, size: 4.6 },
+	// scene tag: what one person is doing, on top of their head
+	scene_tag: { y: 390, size: 4.6 },
 	custom: { y: 720 },
 };
 
@@ -495,7 +499,12 @@ function addText(args: Args): ToolResult {
 	// JEO rule: only the flash text (kind "quoted") has double quotes; dialogue
 	// and every other kind never do, so stray quote marks are taken off
 	const rawText = str(args.text).toUpperCase();
-	const text = kind === "quoted" ? rawText : stripDoubleQuotes(rawText);
+	const text =
+		kind === "flash"
+			? `"${stripDoubleQuotes(rawText)}"`
+			: kind === "quoted"
+				? rawText
+				: stripDoubleQuotes(rawText);
 	if (!text) return { ok: false, error: "Give the words in `text`." };
 	const start = actions.seconds(num(args.start, 0));
 	const end = actions.seconds(num(args.end, num(args.start, 0) + 1.5));
@@ -553,7 +562,59 @@ function addText(args: Args): ToolResult {
 				element.startTime === start,
 		)
 		.pop();
-	return { ok: true, result: added ? describeElement(added as TimelineElement) : { added: true } };
+	const warnings = guideWarnings({
+		kind,
+		text,
+		seconds: (end - start) / S,
+		isPopUp: args.popup === true,
+	});
+	const described = added ? describeElement(added as TimelineElement) : { added: true };
+	return {
+		ok: true,
+		result: warnings.length > 0 ? { ...described, guide_warnings: warnings } : described,
+	};
+}
+
+/**
+ * JEO: checks a new text against the script guide (style/your-style.md):
+ * two lines and four words a line for narrative and scene text, the minimum
+ * time on screen (words x 10 frames + 20 frames, at 30 fps) for typed texts,
+ * and 1-3 words for flash text. These are warnings, not refusals: when the
+ * user's own script wrote it that way, the script wins.
+ */
+function guideWarnings({
+	kind,
+	text,
+	seconds,
+	isPopUp,
+}: {
+	kind: string;
+	text: string;
+	seconds: number;
+	isPopUp: boolean;
+}): string[] {
+	const warnings: string[] = [];
+	const lines = text.split("\n").map((line) => line.trim()).filter(Boolean);
+	const wordsIn = (line: string) => line.replace(/[*"]/g, " ").split(/\s+/).filter(Boolean).length;
+	const words = lines.reduce((sum, line) => sum + wordsIn(line), 0);
+	if (kind === "flash" || kind === "quoted") {
+		if (words > 4) warnings.push(`Flash text is 1 to 3 words (4 at most); this one has ${words}.`);
+		return warnings;
+	}
+	if (kind !== "narrative" && kind !== "scene" && kind !== "twist") return warnings;
+	if (lines.length > 2) warnings.push(`A narrative or scene text has two lines at most; this one has ${lines.length}.`);
+	const longest = Math.max(0, ...lines.map(wordsIn));
+	if (longest > 4) warnings.push(`A line has four words at most; one line here has ${longest}. Break it over two lines or split it into two texts.`);
+	const isCliffhanger = kind === "twist" || /\.\.\.\s*\*?$/.test(text) || /WAIT FOR IT/.test(text);
+	if (!isPopUp && !isCliffhanger && words > 0) {
+		const minimum = (words * 10 + 20) / 30;
+		if (seconds < minimum - 0.02) {
+			warnings.push(
+				`${words} words need at least ${minimum.toFixed(2)} s on screen (words x 10 frames + 20 frames); this text has ${seconds.toFixed(2)} s. Give it more time, or make it a pop-up if the moment is short.`,
+			);
+		}
+	}
+	return warnings;
 }
 
 const LIVE_MIME: Record<string, string> = {
@@ -1081,7 +1142,7 @@ const TOOLS: ToolDefinition[] = [
 	{
 		name: "add_text",
 		description:
-			"Add a text in JEO style (LEMON MILK Bold, white, outline; words are upper-cased). kind: scene (*ACTION*), narrative, quoted (\"BEAT\"), twist, dialogue, speaker_name (small NAME:), speaker_action, identity_tag (label with ▼, on the head), feeling_tag (*FEELING*, above the head), custom. start/end in TIMELINE seconds; a text must start exactly on its scene's cut. x/y = centre of the text in frame pixels (captions default to the centre 540,720). popup=true makes it pop in. Write the asterisks yourself. Only the flash text (kind quoted) has double quotes; dialogue and all other kinds never have quote marks (they are removed). Two texts never pop in at the same moment: a text that starts within 0.3 s of another is refused (a speaker_name and its speaker_action may start together). Dialogue goes BELOW the speaker's mouth, best just under the chin, never over the face.",
+			"Add a text in JEO style (LEMON MILK Bold, white, outline; words are upper-cased). kind (from the script guide): narrative (tells the story, no asterisks), scene (*WHAT IS HAPPENING NOW*; with popup=true it is a pop-up scene text), flash (an instant or the result of an attempt, 1-3 words; the double quotes are added for you), dialogue (what they say, under the mouth), identity_tag (who they are, label with ▼ on the head), feeling_tag (emotional-state tag, *FEELING*, above the head), scene_tag (*WHAT ONE PERSON IS DOING*, on top of their head), speaker_name + speaker_action (identity label: small NAME: over the line), twist (a cliffhanger such as BUT THEN...), quoted (old name for flash), custom. The result may carry guide_warnings (too many lines or words, too short on screen): fix them unless the user's script wrote it that way. start/end in TIMELINE seconds; a text must start exactly on its scene's cut. x/y = centre of the text in frame pixels (captions default to the centre 540,720). popup=true makes it pop in. Write the asterisks yourself. Only flash text has double quotes; dialogue and all other kinds never have quote marks (they are removed). Two texts never pop in at the same moment: a text that starts within 0.3 s of another is refused (a speaker_name and its speaker_action may start together). Dialogue goes BELOW the speaker's mouth, best just under the chin, never over the face.",
 		inputSchema: schema(
 			{ kind: string, text: string, start: number, end: number, x: number, y: number, size: number, popup: { type: "boolean" } },
 			["kind", "text", "start", "end"],

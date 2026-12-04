@@ -448,3 +448,14 @@ Dev notes: the live token in `live\control.json` is a local secret; never print 
 
 - Like CapCut, there is now empty space under the last row, so the bottom sounds are easy to see and grab when you scroll down. The row labels on the left got matching room, so they stay in line with the clips at the very bottom (they slipped one row before).
 - Snapping re-tested with the real mouse on a sound: let go 10 px before a video clip's side, its end snapped onto that side and the line joined the two (snapshot in `output\screenshots\snapping-sound-onto-clip-side.png`).
+
+## Round 33: the Mindova script guide is now the guide in use (4 Dec 2026)
+
+- **What it is:** your deck "How We Write Mindova Scripts", your 1 h 22 min lesson video and the example GIFs. I read all 31 slides, got the full transcript of the lesson, had the picture watched in four parts, and checked the key looks on real frames. Sources are in `references\mindova-guide\`.
+- **The guide in use is `style\your-style.md`:** Part 1 is the Mindova guide (four steps; narrative, scene and flash text; the tags; which text to pick; the five intro types; when to freeze and which freeze; two lines of four words; words × 10 + 20 frames on screen; the outro). Part 2 is your own editing rules that you chose to keep (emoji ending, :29 frame, no empty stretches, slowing conversations, the slight speed-up, the font). The older notes are kept as a backup file in the same folder and are no longer followed.
+- **Where the deck and your finished videos disagree, the videos win** (your choice). Example: the arrow-freeze line is written with asterisks, as in the videos.
+- **Replaced:** the intro that always ran 1:10 into a freeze; "quoted beat" labels (double quotes are now only for flash text); the old word counts; "a new text every 1 to 2 seconds"; a twist line in every video; length 17 to 25 s.
+- **The editor's Claude:** its instructions now carry the guide in short and the full guide after it. The text tool knows the guide's kinds (flash text, scene tag) and warns when a text has more than two lines, more than four words in a line, or less time on screen than words × 10 + 20 frames (pop-ups and cliffhangers are exempt). The Captions buttons are renamed to match (Flash text, Cliffhanger, Identity label).
+- **New skill `/write-mindova-script`** for writing scripts with the guide, stage by stage. Your older `/write-script` and the scriptwriting folder were not touched.
+- **Tested:** the tool checks (9 cases), and the real Claude in the editor answered four guide questions correctly from the new guide. Not tested: a full video built from scratch with the new guide.
+- **Not done (your choice):** the look of the Mindova texts (colours, glow, typing in). This is scripting only.

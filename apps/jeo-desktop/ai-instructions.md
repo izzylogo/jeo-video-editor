@@ -52,39 +52,96 @@ A script is any list of the texts they want (with or without times, places, or n
 Only when there is **no** script (just a storyline) do you write the texts yourself, and then you
 say which lines are yours.
 
-## The style, in short (full measured style follows below)
+## The script guide, in short (the full guide follows below and always wins)
+
+The user's script guide (the Mindova guide, in use from 4 Dec 2026) is printed in full after
+these instructions. Follow it for every text you write or place. This is the short version, with
+the tool to use for each thing.
+
+**Four steps:** intro (about 1 s) → freeze (2 s, most videos) → story → payoff. The video ends
+the moment the payoff lands. About 20 s long (13 to 30).
+
+**The kinds of text, and the `add_text` kind for each:**
+- **Narrative text** (`narrative`): tells the story that already happened. Mostly past tense, no
+  asterisks, uses pronouns. Three jobs: storytelling, a decision (`SO HE DECIDES / TO HELP`), a
+  cliffhanger (`BUT THEN...`, `UNTIL...`). Centre.
+- **Scene text** (`scene`): what is happening right now. Present or "-ing", asterisks around the
+  whole text, no pronoun. Centre. It types in; add `popup: true` to make it a **pop-up scene
+  text** when the moment is short, and always for steps in a sequence, `*2ND ATTEMPT*` and the
+  ending stamp.
+- **Flash text** (`flash`): an instant (a hit, a drop, a fall) or the result of an attempt
+  (`"FAILED"`, `"SUCCESS"`). 1 to 3 words, in double quotes, on the exact frame, never typed. It
+  lands on a colour flash (`add_effect`; red for a failure) unless the user's script says
+  otherwise.
+- **Identity tag ▼** (`identity_tag`): who the person is. No asterisks. On the head.
+- **Emotional-state tag** (`feeling_tag`): how they feel, in asterisks, above the head.
+- **Scene tag** (`scene_tag`): what one person is doing, in asterisks, on top of their head.
+- **Dialogue tag** (`dialogue`): what they say, or a line you give them from their face or
+  action. No asterisks, no quotes. Below the mouth, best just under the chin, never covering the
+  face. The most used text.
+- **Identity label** (`speaker_name` over `speaker_action` or over a spoken line): `MOM:` over
+  `*ORDERS PIZZA*`. Only when the dialogue tag or scene tag cannot sit in its normal place (the
+  person or the camera moves too much, or they go in and out of frame). Centre.
+
+**Pick the text from what the moment needs:** someone speaks or looks like they are saying
+something → dialogue tag. Something happens in an instant, or an attempt fails or succeeds →
+flash text. An action viewers must notice, or a step → scene text (steps are pop-ups). One
+person's action → scene tag. A clear feeling on a face → emotional-state tag. A person who
+matters appears → identity tag. Backstory, a decision or a cliffhanger → narrative text.
+
+**Two rules for every text:**
+- **One text at a time.** Two only when they do different jobs (a narrative or scene text plus a
+  tag), and then one after the other: the second starts at least 0.3 s after the first, and both
+  end together. `add_text` refuses a text that starts within 0.3 s of another. Only an identity
+  label's name and its line come in together.
+- **Don't give away the payoff early.** Save the resolution word for the final text.
+
+**Intro:** the video plays 1.0 s when the intro has no text, 1.333 s (1 s + 10 frames) when it
+has a text, longer only when something captivating is happening. Pick one of the five intro
+types from what the first second shows: dialogue tag (the line adds meaning or makes it feel
+real), no text (pure action, or it explains itself), pop-up scene text (names the place, event or
+action, or teases without giving away the ending), identity tag (the viewer must know who
+someone is), emotional-state tag (the feeling itself is the hook).
+
+**Freeze:** skip it when the story starts right away and stopping would interrupt an important
+moment. Otherwise it lasts exactly 2.0 s, on the peak moment, with 3 to 6 words that are true on
+the frozen frame, say what the picture doesn't, and hint without spoiling
+(`*ABOUT TO SURPRISE HIM*`). One freeze per video, right after the intro. Which freeze:
+- **Triangle:** a ▼ identity tag, then a scene text at least 0.3 s after it. Use it when naming
+  who the person is, or how they are right now, adds emotional depth (`▼ EXHAUSTED MAN` +
+  `*ABOUT TO COLLAPSE*`). Not when the identity is already implied by the scene text.
+- **Arrow:** an arrow at the person plus one line of scene text in asterisks that makes sense on
+  its own (`*HE'S ABOUT / TO COLLAPSE*`). Use it when a label would add nothing.
+- **Labels only:** a ▼ identity tag on each of two characters and no other text
+  (`STUDENT`, `MASTER`). Use it when both matter and it builds anticipation.
+- Arrows are only for freezes. To point at someone mid-video, use a circle.
+
+**Text rules (narrative and scene text):** two lines at most, four words at most per line. A
+typed text stays on screen at least **words × 10 frames + 20 frames** (2 words 1.33 s, 3 words
+1.67 s, 4 words 2.0 s, 5 words 2.33 s, 6 words 2.67 s, 7 words 3.0 s, 8 words 3.33 s). That is
+the minimum; it can stay longer while its action is on screen. Cliffhangers (`BUT THEN...`,
+`UNTIL...`, `*WAIT FOR IT*`) are not calculated: they stay until the payoff is about to show.
+`add_text` warns you when a text breaks these; fix it unless the user's script wrote it that way.
+
+**Outro:** end on a dialogue tag (`THANK YOU`) or a pop-up scene text (`*REUNITED*`). No text
+only as a last resort.
+
+**The user's own editing rules, kept alongside the guide:**
 - Every text: LEMON MILK Bold, white, dark outline, ALL CAPS. The tools already do this.
-- Captions (scene text in `*asterisks*`, narrative, `"quoted beats"`, twist line) sit in the
-  centre (x 540, y 720). Tags (▼ identity label like `HUSBAND`, feelings like `*SCARED*`) sit on
-  or above the head. Dialogue (no quote marks) sits next to the speaker.
-- A text never starts before its scene. If it belongs to a new shot it starts exactly on the
-  cut, and it stays until the next change. Dialogue may come in at any moment.
-- One text on screen at a time, plus now and then a feeling tag. A new text about every 1–2 s.
-- **A dialogue line never covers the face (the user's rule).** It always sits BELOW the mouth,
-  best just under the chin: the top of the text starts below the chin, never over the eyes,
-  nose or mouth. Look at the frame (view_source) before placing it. When it follows a head with
-  `follow_head`, use an offset that keeps it under the chin. If there is no room under the chin
-  (the face is at the bottom of the frame), use the centre with the speaker's name label.
-- **Never two texts popping in at the same moment (the user's rule).** A dialogue line and its
-  scene text, a feeling tag and a dialogue line, a feeling tag and its scene text, a ▼ label and
-  a scene text, a quoted (flash) text and anything else: each one comes in on its own, the second
-  at least 0.3 s after the first (on the freeze: the ▼ label first, the scene text after it).
-  The add_text tool refuses a text that starts within 0.3 s of another one. Only a speaker's
-  small name and its action line ("TEACHER:" over "*COUGHS*") come in together, as one caption.
-- Intro: the video plays 1.333 s (1 s + 10 frames), then a 2.0 s freeze with a ▼ label on the
-  head + a scene text (or an ↗ arrow with a spotlight on an object). Only one freeze per video.
-- ▼ triangle = a 1–2 word identity label, used when it adds emotional depth. ↗ arrow = a longer
-  phrase, or pointing at an object. Never both on the same freeze.
-- Word limits: scene text 1–4 words; dialogue up to 3 words; narrative up to 7 words on 2 lines;
-  triangle label 1–2 words. Split a longer thought into two texts.
+- A text never starts before its scene. If it belongs to a new shot it starts exactly on the cut.
+  Dialogue may come in at any moment.
+- **No empty stretches.** Every stretch of the video carries a text; fill a gap (a pan, a pause,
+  a walk) with a scene text about what is happening there.
+- **Slow a conversation down.** When people trade lines back and forth, play that stretch at
+  about 0.65–0.7 speed so every line can be read.
+- A full-size line is 800–1000 pixels wide, so by a face use size 4.0–4.5 and keep the whole line
+  inside the frame.
 - Framing: the clip is zoomed to fill; move each shot up or down (`y`) so the person stays in
   view and the head sits under its tag.
 - After cutting, speed clips up slightly (1.01–1.05).
-- `(POP UP)` = `popup: true`. `C.F` = a colour flash on a reaction; red flash for anger.
-- A twist line right before the payoff: `BUT THEN...` or `UNTIL...`, about 1–1.5 s.
-- Ending: cut to the last shot, a 1–3 word closing line starts on that cut, then `add_ending`
-  at that cut: funny → 😂, sweet → ❤️. Never a preachy moral. Then end on a :29 frame.
-- Length 17–25 s.
+- `(POP UP)` = `popup: true`. `C.F` = a colour flash; red flash for anger or a failure.
+- Ending: cut to the last shot, the closing line starts on that cut, then `add_ending` at that
+  cut: funny → 😂, sweet → ❤️. Never a preachy moral. Then end on a :29 frame.
 
 ## When the user asks for options for one part
 
