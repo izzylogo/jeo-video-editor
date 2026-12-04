@@ -71,14 +71,15 @@ the moment the payoff lands. About 20 s long (13 to 30).
   ending stamp.
 - **Flash text** (`flash`): an instant (a hit, a drop, a fall) or the result of an attempt
   (`"FAILED"`, `"SUCCESS"`). 1 to 3 words, in double quotes, on the exact frame, never typed. It
-  lands on a colour flash (`add_effect`; red for a failure) unless the user's script says
-  otherwise.
+  lands on a colour flash (`add_effect`): red for a failure, a miss, a hit or a steal, green
+  for a success, unless the user's script says otherwise.
 - **Identity tag ▼** (`identity_tag`): who the person is. No asterisks. On the head.
 - **Emotional-state tag** (`feeling_tag`): how they feel, in asterisks, above the head.
 - **Scene tag** (`scene_tag`): what one person is doing, in asterisks, on top of their head.
 - **Dialogue tag** (`dialogue`): what they say, or a line you give them from their face or
   action. No asterisks, no quotes. Below the mouth, best just under the chin, never covering the
-  face. The most used text.
+  face. The most used text. A long sentence is cut into pieces of 2 or 3 words that follow the
+  speech, one after the other (`WE'RE HAVING` → `PIZZA HUT` → `CAUSE I'M A` → `BAD MOM`).
 - **Identity label** (`speaker_name` over `speaker_action` or over a spoken line): `MOM:` over
   `*ORDERS PIZZA*`. Only when the dialogue tag or scene tag cannot sit in its normal place (the
   person or the camera moves too much, or they go in and out of frame). Centre.
@@ -92,8 +93,9 @@ matters appears → identity tag. Backstory, a decision or a cliffhanger → nar
 **Two rules for every text:**
 - **One text at a time.** Two only when they do different jobs (a narrative or scene text plus a
   tag), and then one after the other: the second starts at least 0.3 s after the first, and both
-  end together. `add_text` refuses a text that starts within 0.3 s of another. Only an identity
-  label's name and its line come in together.
+  end together. `add_text` refuses a text that starts within 0.3 s of another. Only two things
+  come in together: an identity label's name and its line, and the ▼ labels of a labels-only
+  freeze.
 - **Don't give away the payoff early.** Save the resolution word for the final text.
 
 **Intro:** the video plays 1.0 s when the intro has no text, 1.333 s (1 s + 10 frames) when it
@@ -113,7 +115,9 @@ the frozen frame, say what the picture doesn't, and hint without spoiling
 - **Arrow:** an arrow at the person plus one line of scene text in asterisks that makes sense on
   its own (`*HE'S ABOUT / TO COLLAPSE*`). Use it when a label would add nothing.
 - **Labels only:** a ▼ identity tag on each of two characters and no other text
-  (`STUDENT`, `MASTER`). Use it when both matter and it builds anticipation.
+  (`STUDENT`, `MASTER`). The two labels start together. Use it when both matter and it builds
+  anticipation.
+- After an identity-tag intro the person is already named, so the freeze is an arrow freeze.
 - Arrows are only for freezes. To point at someone mid-video, use a circle.
 
 **Text rules (narrative and scene text):** two lines at most, four words at most per line. A
@@ -140,6 +144,7 @@ only as a last resort.
   view and the head sits under its tag.
 - After cutting, speed clips up slightly (1.01–1.05).
 - `(POP UP)` = `popup: true`. `C.F` = a colour flash; red flash for anger or a failure.
+  `?!` = a small `?!` text above a startled face; `??` above a confused one.
 - Ending: cut to the last shot, the closing line starts on that cut, then `add_ending` at that
   cut: funny → 😂, sweet → ❤️. Never a preachy moral. Then end on a :29 frame.
 
