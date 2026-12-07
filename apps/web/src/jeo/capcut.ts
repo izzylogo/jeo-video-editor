@@ -340,6 +340,8 @@ export interface CapCutExportResult {
 	/** where the replaced draft was kept */
 	replacedBackup?: string;
 	leftOut: string[];
+	/** carried over, but with something the user should know */
+	notes?: string[];
 	capcutWasRunning?: boolean;
 }
 
@@ -450,12 +452,23 @@ export async function openInCapCut({
 	const frameWidth = project.settings.canvasSize.width;
 	const frameHeight = project.settings.canvasSize.height;
 	/** a plain scene text in the house style (white, dark outline, centred) */
-	const sceneText = ({ text, start, duration }: { text: string; start: number; duration: number }) => ({
+	const sceneText = ({
+		text,
+		start,
+		duration,
+		y = 0,
+	}: {
+		text: string;
+		start: number;
+		duration: number;
+		/** pixels from the middle of the frame; negative is up */
+		y?: number;
+	}) => ({
 		text,
 		start,
 		duration,
 		x: 0,
-		y: 0,
+		y,
 		size: 5.478,
 		scale: 1,
 		rotation: 0,
@@ -526,6 +539,8 @@ export async function openInCapCut({
 							text: "(ADD C.F)",
 							start: element.startTime / S,
 							duration: Math.max(element.duration / S, 0.5),
+							// at the top of the picture, clear of the captions
+							y: -Math.min(500, frameHeight / 2 - 100),
 						}),
 					);
 				} else if (kind) {
@@ -651,5 +666,6 @@ export async function openInCapCut({
 		replacedBackup: outcome.replacedBackup,
 		capcutWasRunning: outcome.capcutWasRunning,
 		leftOut: [...leftOut, ...(outcome.warnings ?? [])],
+		notes: outcome.notes ?? [],
 	};
 }

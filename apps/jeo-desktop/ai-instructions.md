@@ -92,11 +92,13 @@ person's action → scene tag. A clear feeling on a face → emotional-state tag
 matters appears → identity tag. Backstory, a decision or a cliffhanger → narrative text.
 
 **Two rules for every text:**
-- **One text at a time.** Two only when they do different jobs (a narrative or scene text plus a
-  tag), and then one after the other: the second starts at least 0.3 s after the first, and both
-  end together. `add_text` refuses a text that starts within 0.3 s of another. Only two things
-  come in together: an identity label's name and its line, and the ▼ labels of a labels-only
-  freeze.
+- **One text on screen at a time.** The freeze frame is the only place where two texts are on
+  screen together (the ▼ label and its scene text, or the two ▼ labels of a labels-only freeze).
+  Everywhere else a text goes out before the next one comes in, even a tag and a dialogue line
+  on two different people; `add_text` refuses a text whose time overlaps another one outside
+  the freeze. On the freeze the scene text still starts at least 0.3 s after the ▼ label; only
+  the two labels of a labels-only freeze start together. An identity label's name and its line
+  count as one text.
 - **Don't give away the payoff early.** Save the resolution word for the final text.
 
 **Intro:** the video plays 1.0 s when the intro has no text, 1.333 s (1 s + 10 frames) when it

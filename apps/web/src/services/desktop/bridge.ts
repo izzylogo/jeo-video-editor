@@ -78,6 +78,7 @@ export interface JeoDesktopBridge {
 		error?: string;
 		draftName?: string;
 		warnings?: string[];
+		notes?: string[];
 		capcutWasRunning?: boolean;
 	}>;
 	/** Is a JEO draft with this project's name already in CapCut? */

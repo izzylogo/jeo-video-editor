@@ -512,13 +512,39 @@ function addText(args: Args): ToolResult {
 	const start = actions.seconds(num(args.start, 0));
 	const end = actions.seconds(num(args.end, num(args.start, 0) + 1.5));
 	if (end <= start) return { ok: false, error: "`end` must be after `start`." };
-	// JEO rule: two texts never pop in at the same moment (a speaker's small
-	// name and its action line are one caption, so they may)
+	// JEO rules: two texts never pop in at the same moment, and two texts are
+	// on screen together only on the freeze frame (a speaker's small name and
+	// its line are one caption, so they are left out of both checks)
 	if (kind !== "speaker_name" && kind !== "speaker_action") {
 		const gap = actions.seconds(TEXT_START_GAP_SECONDS);
-		const clash = requireTracks()
-			.overlay.flatMap((track) => track.elements as TimelineElement[])
-			.find(
+		const sceneTracks = requireTracks();
+		const otherTexts = sceneTracks.overlay
+			.flatMap((track) => track.elements as TimelineElement[])
+			.filter((element) => element.type === "text");
+		// a freeze frame is a still picture on the main track
+		const freezes = (sceneTracks.main.elements as TimelineElement[]).filter(
+			(element) => element.type === "image",
+		);
+		const slack = actions.seconds(0.04);
+		const together = otherTexts.find((element) => {
+			const from = Math.max(start, element.startTime);
+			const to = Math.min(end, element.startTime + element.duration);
+			if (to - from <= slack) return false;
+			return !freezes.some(
+				(freeze) =>
+					from >= freeze.startTime - slack &&
+					to <= freeze.startTime + freeze.duration + slack,
+			);
+		});
+		if (together) {
+			const from = Math.round((together.startTime / S) * 100) / 100;
+			const to = Math.round(((together.startTime + together.duration) / S) * 100) / 100;
+			return {
+				ok: false,
+				error: `Another text ("${String(together.params.content ?? "").slice(0, 30)}", id ${together.id}) is on screen from ${from} s to ${to} s. Two texts are on screen together only on the freeze frame: start this one at ${to} s or later, end it by ${from} s, or shorten the other one first.`,
+			};
+		}
+		const clash = otherTexts.find(
 				(element) =>
 					element.type === "text" &&
 					Math.abs(element.startTime - start) < gap &&
@@ -1151,7 +1177,7 @@ const TOOLS: ToolDefinition[] = [
 	{
 		name: "add_text",
 		description:
-			"Add a text in JEO style (LEMON MILK Bold, white, outline; words are upper-cased). kind (from the script guide): narrative (tells the story, no asterisks), scene (*WHAT IS HAPPENING NOW*; with popup=true it is a pop-up scene text), flash (an instant or the result of an attempt, 1-3 words; the double quotes are added for you), dialogue (what they say, under the mouth), identity_tag (who they are, label with ▼ on the head, never with asterisks: they are taken off), feeling_tag (emotional-state tag, *FEELING*, above the head), scene_tag (*WHAT ONE PERSON IS DOING*, on top of their head), speaker_name + speaker_action (identity label: small NAME: over the line), twist (a cliffhanger such as BUT THEN...), quoted (old name for flash), custom. The result may carry guide_warnings (too many lines or words, too short on screen): fix them unless the user's script wrote it that way. start/end in TIMELINE seconds; a text must start exactly on its scene's cut. x/y = centre of the text in frame pixels (captions default to the centre 540,720). popup=true makes it pop in. Write the asterisks yourself. Only flash text has double quotes; dialogue and all other kinds never have quote marks (they are removed). Two texts never pop in at the same moment: a text that starts within 0.3 s of another is refused (a speaker_name and its speaker_action may start together, and so may the identity_tag labels of a labels-only freeze). Dialogue goes BELOW the speaker's mouth, best just under the chin, never over the face.",
+			"Add a text in JEO style (LEMON MILK Bold, white, outline; words are upper-cased). kind (from the script guide): narrative (tells the story, no asterisks), scene (*WHAT IS HAPPENING NOW*; with popup=true it is a pop-up scene text), flash (an instant or the result of an attempt, 1-3 words; the double quotes are added for you), dialogue (what they say, under the mouth), identity_tag (who they are, label with ▼ on the head, never with asterisks: they are taken off), feeling_tag (emotional-state tag, *FEELING*, above the head), scene_tag (*WHAT ONE PERSON IS DOING*, on top of their head), speaker_name + speaker_action (identity label: small NAME: over the line), twist (a cliffhanger such as BUT THEN...), quoted (old name for flash), custom. The result may carry guide_warnings (too many lines or words, too short on screen): fix them unless the user's script wrote it that way. start/end in TIMELINE seconds; a text must start exactly on its scene's cut. x/y = centre of the text in frame pixels (captions default to the centre 540,720). popup=true makes it pop in. Write the asterisks yourself. Only flash text has double quotes; dialogue and all other kinds never have quote marks (they are removed). Only ONE text is on screen at a time: a text whose time overlaps another text's is refused, except on the freeze frame (the only place two texts are on screen together). Two texts never pop in at the same moment either: a text that starts within 0.3 s of another is refused (a speaker_name and its speaker_action are one caption, and the identity_tag labels of a labels-only freeze may start together). Dialogue goes BELOW the speaker's mouth, best just under the chin, never over the face.",
 		inputSchema: schema(
 			{ kind: string, text: string, start: number, end: number, x: number, y: number, size: number, popup: { type: "boolean" } },
 			["kind", "text", "start", "end"],

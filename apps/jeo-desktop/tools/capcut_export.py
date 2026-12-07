@@ -71,14 +71,18 @@ _LIBRARY = None
 def library():
     """Effects and transitions the user has already used in CapCut, by name.
 
-    CapCut effects are downloaded packages; a draft can only use one that is
-    on this computer. So they are copied from the user's own drafts, and only
-    when the package folder is still there.
+    CapCut effects are downloaded packages. Their entries are copied from the
+    user's own drafts. CapCut empties its download folder now and then (seen
+    after the update to 9.9: every package gone, then fetched again on use),
+    so an entry whose package folder is missing is kept as "offline": it still
+    carries CapCut's own ids, and CapCut downloads the package again when the
+    draft is opened.
     """
     global _LIBRARY
     if _LIBRARY is not None:
         return _LIBRARY
-    found = {"video_effects": {}, "transitions": {}, "masks": {}, "shape": None, "effect_segment": None, "effect_track": None}
+    found = {"video_effects": {}, "transitions": {}, "masks": {}, "shape": None, "effect_segment": None, "effect_track": None,
+             "offline": {"video_effects": {}, "transitions": {}}}
     # the user's projects, plus the copies CapCut keeps of cloud projects
     folders = []
     for name in os.listdir(DRAFTS):
@@ -89,7 +93,14 @@ def library():
             folders += [os.path.join(folder, inner) for inner in os.listdir(folder)]
         else:
             folders.append(folder)
-    for folder in folders:
+    def changed(folder):
+        try:
+            return os.path.getmtime(os.path.join(folder, "draft_content.json"))
+        except OSError:
+            return 0
+
+    # newest first, so entries have the shape the current CapCut writes
+    for folder in sorted(folders, key=changed, reverse=True):
         path = os.path.join(folder, "draft_content.json")
         if not os.path.isfile(path):
             continue
@@ -100,8 +111,17 @@ def library():
         materials = content.get("materials") or {}
         for kind in ("video_effects", "transitions"):
             for item in materials.get(kind) or []:
-                if item.get("name") and os.path.exists(item.get("path") or "") and item["name"] not in found[kind]:
-                    found[kind][item["name"]] = item
+                name, where = item.get("name"), item.get("path") or ""
+                if not name:
+                    continue
+                if os.path.exists(where):
+                    found[kind].setdefault(name, item)
+                elif item.get("effect_id") or item.get("resource_id"):
+                    # a real folder path is what CapCut writes in a local draft;
+                    # cloud copies hold a placeholder instead, so they come second
+                    kept = found["offline"][kind].get(name)
+                    if kept is None or ("placeholder" in (kept.get("path") or "") and "placeholder" not in where):
+                        found["offline"][kind][name] = item
         if found["shape"] is None and (materials.get("shapes") or []):
             found["shape"] = materials["shapes"][0]
         # masks (circle, rectangle...), by shape, if CapCut still has the shape
@@ -157,6 +177,7 @@ class Draft:
         self.tracks = []
         self.media_cache = {}
         self.warnings = []
+        self.notes = []
 
     # ----- small helper materials every clip points at -----
     def helper(self, kind, type_name=None, fallback=None):
@@ -346,16 +367,33 @@ class Draft:
         segment["extra_material_refs"].append(material["id"])
         segment["enable_video_mask"] = True
 
-    # ----- effects and transitions (only ones already on this computer) -----
+    # ----- effects and transitions (CapCut's own, copied from the user's drafts) -----
+    def library_entry(self, kind, name):
+        """CapCut's entry for an effect or transition; notes it when CapCut must fetch it again."""
+        if not name:
+            return None
+        lib = library()
+        source = lib[kind].get(name)
+        if source is None:
+            source = lib["offline"][kind].get(name)
+            if source is not None:
+                note = f"{name}: CapCut downloads it again when you open the project, so be online. If it shows as missing there, use {name} once in CapCut and export again."
+                if note not in self.notes:
+                    self.notes.append(note)
+        return source
+
     EFFECT_NAMES = {"split": "RGB Distort", "shake": "Shake"}
     TRANSITION_NAMES = {"glare": "Glare II"}
 
     def effect_segment(self, item):
         lib = library()
         name = self.EFFECT_NAMES.get(item.get("kind"))
-        source = lib["video_effects"].get(name) if name else None
+        source = self.library_entry("video_effects", name)
         if source is None or lib["effect_segment"] is None:
-            self.warnings.append(f"effect: {item.get('name', item.get('kind'))} (CapCut's matching effect is not downloaded on this computer)")
+            hint = f"use CapCut's {name} effect once on any clip, then export again" if name else "CapCut has no matching effect"
+            warning = f"effect: {item.get('name', item.get('kind'))} ({hint})"
+            if warning not in self.warnings:
+                self.warnings.append(warning)
             return None
         material = copy.deepcopy(source)
         material["id"] = new_id()
@@ -416,7 +454,7 @@ class Draft:
 
     def add_transition(self, item, main_segments):
         """A transition belongs to the clip that ends on the cut."""
-        source = library()["transitions"].get(self.TRANSITION_NAMES.get(item.get("style")))
+        source = self.library_entry("transitions", self.TRANSITION_NAMES.get(item.get("style")))
         cut = us(item["start"] + item["duration"] / 2)
         before = min(
             main_segments[:-1],
@@ -906,6 +944,7 @@ def main():
         "draftPath": folder,
         "counts": {"clips": len(data["clips"]), "texts": len(data.get("texts", [])), "audio": len(data.get("audio", []))},
         "warnings": draft.warnings,
+        "notes": draft.notes,
     }
 
 

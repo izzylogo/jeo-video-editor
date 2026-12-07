@@ -159,6 +159,18 @@ The raw survey files are listed in section 9.
 
 ---
 
+## 4b. CapCut empties its effect downloads (seen 7 Dec 2026)
+
+After the update to CapCut 9.9 every folder under `User Data\Cache\effect\` was new
+(89 packages, all dated the same day) and Shake, RGB Distort and Glare II were gone, while the
+user's drafts still pointed at their old folders. Cloud copies of drafts
+(`.cloud_cache_*`) hold `##_material_placeholder_<id>_##` instead of a folder. So "is the
+package folder there" is not a test of whether an effect can be used. The exporter now keeps
+such entries as "offline" (CapCut's own `effect_id` / `resource_id`, old folder path) and
+writes them anyway; the export dialog says CapCut downloads them again on opening. Not yet
+confirmed in CapCut itself that the download happens for a draft made by the exporter.
+Masks were present (their packages had been fetched again that day).
+
 ## 5. What JEO exports today (18 Nov 2026)
 
 Cuts, trims, speed, framing, mirror, clip volume, freeze frames (as photos),

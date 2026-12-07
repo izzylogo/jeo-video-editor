@@ -201,6 +201,16 @@ export function OpenInCapCutButton() {
 								</ul>
 							</div>
 						)}
+						{result && (result.notes?.length ?? 0) > 0 && (
+							<div className="text-sm" data-jeo="capcut-notes">
+								<p className="mb-1 font-medium">Carried over, good to know:</p>
+								<ul className="text-muted-foreground list-disc space-y-0.5 pl-5">
+									{result.notes?.map((item) => (
+										<li key={item}>{item}</li>
+									))}
+								</ul>
+							</div>
+						)}
 						{result?.replacedBackup && (
 							<p className="text-muted-foreground text-xs">
 								The old version is kept in{" "}
