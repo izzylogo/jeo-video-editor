@@ -28,14 +28,15 @@ is built around one editing style, and hands off to CapCut when you want it to.
 5. [Your first video in 5 minutes](#-your-first-video-in-5-minutes)
 6. [Everything it can do](#-everything-it-can-do)
 7. [The AI tab (Claude)](#-the-ai-tab-claude)
-8. [Working with CapCut](#-working-with-capcut)
-9. [Getting updates](#-getting-updates)
-10. [Two people testing together](#-two-people-testing-together)
-11. [Where your things are kept](#-where-your-things-are-kept)
-12. [If something goes wrong](#-if-something-goes-wrong)
-13. [Removing it](#-removing-it)
-14. [For developers](#-for-developers)
-15. [Credits and licence](#-credits-and-licence)
+8. [Claude skills](#-claude-skills)
+9. [Working with CapCut](#-working-with-capcut)
+10. [Getting updates](#-getting-updates)
+11. [Two people testing together](#-two-people-testing-together)
+12. [Where your things are kept](#-where-your-things-are-kept)
+13. [If something goes wrong](#-if-something-goes-wrong)
+14. [Removing it](#-removing-it)
+15. [For developers](#-for-developers)
+16. [Credits and licence](#-credits-and-licence)
 
 ---
 
@@ -340,6 +341,105 @@ drive the open window too, so an edit you ask for there appears straight away:
 ```bash
 node apps\jeo-desktop\tools\jeo-live.cjs --status
 ```
+
+---
+
+## 🧩 Claude skills
+
+Skills are saved instructions that Claude Code follows for one kind of job. You
+start one by typing its name with a slash in front, for example
+`/write-mindova-script`. These are the 55 skills installed on the author's PC
+and used while writing scripts and building JEO Editor.
+
+> [!NOTE]
+> This is a list only. The skill files are **not** in this download and JEO
+> Editor works without them. They live in the author's own Claude Code folder
+> (`%USERPROFILE%\.claude\skills`).
+
+### 🎬 Video and script work
+
+| Skill | What it does |
+|---|---|
+| `/write-mindova-script` | Writes a script for a Short with the Mindova script guide, one text at a time. |
+| `/write-script` | The older daily script workflow, stage by stage. |
+| `/jeo-media-setup` | One-time setup of the scriptwriting workspace and its video tools. |
+| `/session-handoff` | Saves the highlights of a script session and continues it in a new one. |
+| `/watch` | Lets Claude watch a video from a link or a file and answer questions about it. |
+| `/graphify` | Turns a folder of files into a map of how everything links together. |
+
+### ✍️ Writing
+
+| Skill | What it does |
+|---|---|
+| `/humanizer` | Rewrites AI-sounding text so it reads like the writer. |
+| `/writing-fragments` | Collects raw ideas before there is any structure. |
+| `/writing-beats` | Arranges raw material into a journey of beats. |
+| `/writing-shape` | Shapes raw material into an article, paragraph by paragraph. |
+| `/writing-for-agents` | Writes instructions meant for Claude itself (skills, `CLAUDE.md`). |
+
+### 🧭 Planning and thinking
+
+| Skill | What it does |
+|---|---|
+| `/grill-me` | A hard interview to sharpen a plan or design. |
+| `/grill-with-docs` | The same interview, and it writes notes as it goes. |
+| `/grilling` | Stress-tests an idea or a decision. |
+| `/loop-me` | Asks about a workflow you want to build. |
+| `/wayfinder` | Plans a very big job as a map of decisions, solved one at a time. |
+| `/to-spec` | Turns the conversation into a written plan. |
+| `/to-tickets` | Breaks a plan into small tasks. |
+| `/to-questionnaire` | Turns an open decision into questions for someone else to answer. |
+| `/research` | Looks a topic up in trusted sources and writes the findings down. |
+| `/teach` | Teaches you a new skill or idea. |
+| `/wait-what` | Makes Claude explain its last message again, more simply. |
+| `/ask-matt` | Says which skill fits your situation. |
+
+### 🛠 Building and fixing the app
+
+| Skill | What it does |
+|---|---|
+| `/ponytail` | The smallest change that fully solves the task, explained in one read. |
+| `/implement` | Builds a piece of work from a plan or a set of tasks. |
+| `/implement-spec` | Builds what `to-spec` and `to-tickets` produced. |
+| `/tdd` | Writes the test first, then the code. |
+| `/diagnosing-bugs` | Finds the cause of a hard bug or a slowdown. |
+| `/prototype` | A quick throwaway try-out to answer a design question. |
+| `/apple-design` | Apple-style interface design and smooth motion. |
+| `/codebase-design` | Shared words for splitting code into clean parts. |
+| `/improve-codebase-architecture` | Finds parts of the code worth tidying and reports them. |
+| `/domain-modeling` | Keeps the project's terms and decisions written down and consistent. |
+| `/reverse-engineer-anything` | Looks inside shipped apps to see how they work (used for the CapCut export). |
+| `/software-factory` | Shared words for designing automated build work. |
+| `/chief-of-staff` | Runs a long job in one session by directing helper agents. |
+
+### 🔎 Checking and review
+
+| Skill | What it does |
+|---|---|
+| `/code-review` | Reviews recent changes against the project's standards and the request. |
+| `/ponytail-review` | Quality review of one change, in plain English. |
+| `/ponytail-audit` | Quality audit of the whole project; a report, changes nothing. |
+| `/ponytail-debt` | Lists the shortcuts left in the code to fix later. |
+| `/ponytail-gain` | Shows what ponytail saves. |
+| `/ponytail-help` | Quick guide to the ponytail skills. |
+| `/retro` | Looks back on a work session. |
+| `/triage` | Sorts reported problems and writes clear briefs for them. |
+| `/pr` | Writes the description for a code change. |
+
+### 🧰 Setup and helpers
+
+| Skill | What it does |
+|---|---|
+| `/find-skills` | Finds and installs new skills. |
+| `/handoff` | Sums up a conversation for another session to pick up. |
+| `/claude-handoff` | Passes the current work to a fresh background agent. |
+| `/wizard` | Makes a step-by-step guide for things only a person can do. |
+| `/git-guardrails-claude-code` | Blocks dangerous git commands before they run. |
+| `/setup-pre-commit` | Sets up automatic checks before each commit. |
+| `/setup-matt-pocock-skills` | One-time setup for the engineering skills. |
+| `/setup-ts-deep-modules` | Keeps the parts of a TypeScript project separated. |
+| `/migrate-to-shoehorn` | A clean-up for TypeScript test files. |
+| `/scaffold-exercises` | Makes the folders for course exercises. |
 
 ---
 
