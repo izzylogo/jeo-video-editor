@@ -1,5 +1,6 @@
 {
   "items": [
+    "On the freeze frame the tag and the scene text now come in at the same moment (your rule): Claude places them together, and the text tool refuses a freeze text that comes in later than the other one",
     "Open in CapCut: the ending shake and colour split now go across even after CapCut has cleared its downloaded effects (CapCut fetches them again when you open the project, so be online)",
     "Open in CapCut: the (ADD C.F) note now sits at the top of the picture instead of the middle",
     "New rule for Claude: two texts are on screen together only on the freeze frame. Everywhere else one text goes out before the next comes in",

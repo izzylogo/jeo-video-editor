@@ -96,9 +96,11 @@ matters appears → identity tag. Backstory, a decision or a cliffhanger → nar
   screen together (the ▼ label and its scene text, or the two ▼ labels of a labels-only freeze).
   Everywhere else a text goes out before the next one comes in, even a tag and a dialogue line
   on two different people; `add_text` refuses a text whose time overlaps another one outside
-  the freeze. On the freeze the scene text still starts at least 0.3 s after the ▼ label; only
-  the two labels of a labels-only freeze start together. An identity label's name and its line
-  count as one text.
+  the freeze. **On the freeze every text comes in at the same moment, the moment the freeze
+  starts:** the ▼ label and its scene text together (never the scene text some time after the
+  label), and the two labels of a labels-only freeze together. `add_text` refuses a freeze text
+  that starts at another moment than the one already there. An identity label's name and its
+  line count as one text.
 - **Don't give away the payoff early.** Save the resolution word for the final text.
 
 **Intro:** the video plays 1.0 s when the intro has no text, 1.333 s (1 s + 10 frames) when it
@@ -112,7 +114,8 @@ someone is), emotional-state tag (the feeling itself is the hook).
 moment. Otherwise it lasts exactly 2.0 s, on the peak moment, with 3 to 6 words that are true on
 the frozen frame, say what the picture doesn't, and hint without spoiling
 (`*ABOUT TO SURPRISE HIM*`). One freeze per video, right after the intro. Which freeze:
-- **Triangle:** a ▼ identity tag, then a scene text at least 0.3 s after it. Use it when naming
+- **Triangle:** a ▼ identity tag and a scene text, both starting when the freeze starts (same
+  `start`). Use it when naming
   who the person is, or how they are right now, adds emotional depth (`▼ EXHAUSTED MAN` +
   `*ABOUT TO COLLAPSE*`). Not when the identity is already implied by the scene text.
 - **Arrow:** an arrow at the person plus one line of scene text in asterisks that makes sense on
