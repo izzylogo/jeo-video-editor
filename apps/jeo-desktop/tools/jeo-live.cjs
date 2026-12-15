@@ -5,7 +5,8 @@
  * window straight away, with no reload.
  *
  *   node jeo-live.cjs --status
- *   node jeo-live.cjs --list                      (tool names and what they do)
+ *   node jeo-live.cjs --list                      (every tool, what it needs, what it does: short)
+ *   node jeo-live.cjs --tools [name]              (the same in full; one tool when a name is given)
  *   node jeo-live.cjs <tool> ['{"json":"args"}']   (or @file.json for the args)
  *
  * The running editor writes its address to <project>\live\control.json when it
@@ -109,6 +110,21 @@ function saveImages(value, folder) {
 	return walk(value);
 }
 
+/** what a tool takes, e.g. {segments: [{in, out, speed?}], media?} ("?" = may be left out) */
+function argList(schema) {
+	const props = (schema && schema.properties) || {};
+	const required = new Set((schema && schema.required) || []);
+	const parts = Object.entries(props).map(([key, value]) => {
+		const name = required.has(key) ? key : `${key}?`;
+		if (value && value.type === "array") {
+			return `${name}: [${value.items && value.items.properties ? argList(value.items) : "..."}]`;
+		}
+		if (value && value.properties) return `${name}: ${argList(value)}`;
+		return name;
+	});
+	return `{${parts.join(", ")}}`;
+}
+
 (async () => {
 	const [first, second] = process.argv.slice(2);
 	if (!first || first === "--status") {
@@ -119,10 +135,17 @@ function saveImages(value, folder) {
 		);
 		return;
 	}
-	if (first === "--list") {
+	if (first === "--list" || first === "--tools") {
+		// --list: one short line per tool; --tools: the whole description.
+		// Both show what the tool takes, so nobody has to read the code for it.
 		const reply = await call({ list: true });
+		const full = first === "--tools";
 		for (const tool of reply.tools || []) {
-			process.stdout.write(`${tool.name}: ${String(tool.description || "").slice(0, 150)}\n`);
+			if (full && second && tool.name !== second) continue;
+			const text = String(tool.description || "");
+			process.stdout.write(
+				`${tool.name} ${argList(tool.inputSchema)}: ${full ? text : text.slice(0, 150)}\n${full ? "\n" : ""}`,
+			);
 		}
 		return;
 	}

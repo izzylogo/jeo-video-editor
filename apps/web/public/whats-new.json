@@ -1,5 +1,6 @@
 {
   "items": [
+    "A new Claude chat can now start editing right away: the project's start-up instructions describe JEO Editor and its tools, and the tool list shows what each tool needs",
     "On the freeze frame the tag and the scene text now come in at the same moment (your rule): Claude places them together, and the text tool refuses a freeze text that comes in later than the other one",
     "Open in CapCut: the ending shake and colour split now go across even after CapCut has cleared its downloaded effects (CapCut fetches them again when you open the project, so be online)",
     "Open in CapCut: the (ADD C.F) note now sits at the top of the picture instead of the middle",
