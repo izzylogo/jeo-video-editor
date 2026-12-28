@@ -474,7 +474,7 @@ class Draft:
         "type": "shape", "shape_type": 4, "roundness": [], "global_alpha": 1.0, "color": "",
         "border_line_style": 0, "border_width": 0.0, "border_color": "#FFFFFF",
         "shadow_color": "#000000", "shadow_alpha": 0.5, "shadow_distance": 10.0, "shadow_angle": 45.0,
-        "check_flag": 1, "name": "polycon_item", "combo_info": {"text_templates": []}, "shape_scale": [],
+        "check_flag": 49, "name": "polycon_item", "combo_info": {"text_templates": []}, "shape_scale": [],
         "border_alpha": 1.0, "shadow_ambiguity": 0.0, "endpoint_left_style": 0, "endpoint_right_style": 0,
         "line_style": 0, "constant_material_id": "",
         "fill_render_style": {"color": {"solid": {"color": "#FFFFFF", "alpha": 1.0},
@@ -483,6 +483,11 @@ class Draft:
                         "fill": "tile", "resource_id": "", "effect_id": "", "play_speed": 1.0},
             "render_type": "solid"}, "alpha": 1.0},
     }
+
+    # CapCut's "Fill" tick box of a shape is bit 16 of check_flag. Without it the
+    # shape has a fill colour but CapCut draws nothing (seen 28 Dec 2026: a ▼
+    # written with 33 was invisible until the user ticked Fill, which made it 49).
+    SHAPE_FILL_ON = 16
 
     def shape_segment(self, item):
         template = library()["shape"] or self.SHAPE_FALLBACK
@@ -509,6 +514,11 @@ class Draft:
         style["color"]["solid"]["color"] = str(item.get("fill", "#FFFFFF")).upper()
         style["color"]["solid"]["alpha"] = float(item.get("fillAlpha", 1))
         style["color"]["render_type"] = "solid"
+        # always tick Fill for a shape that has one, whatever the copied pattern had
+        flags = int(material.get("check_flag") or 33)
+        if float(item.get("fillAlpha", 1)) > 0:
+            flags |= self.SHAPE_FILL_ON
+        material["check_flag"] = flags
         self.materials.setdefault("shapes", []).append(material)
         _, pattern = segment_pattern(self.pattern, "sticker", True)
         if pattern is None:

@@ -183,6 +183,18 @@ clip with Rectangle + Circle), colour flash as an "(ADD C.F)" note.
 Not carried over and listed to the user: the curved arrow, other JEO effects and
 transitions, crop.
 
+## 5b. A shape's "Fill" tick box is `check_flag` bit 16 (seen 28 Dec 2026)
+
+A shape (`materials.shapes`, the ▼ under a tag) can have a fill colour and still
+draw nothing: CapCut only draws the fill when its **Fill** box is ticked, and that
+box is bit 16 of the shape's `check_flag`. Found by comparing an exported ▼
+(invisible, `check_flag` 33) with the same ▼ after the user ticked Fill by hand
+(49): nothing else differed. 113 was seen on a triangle the user had also given
+round corners (bit 64). The exporter always sets bit 16 on a shape that has a
+fill (`SHAPE_FILL_ON` in `capcut_export.py`), whatever the copied pattern had.
+**Always check this when changing how shapes are exported.** CapCut was 10.0.0
+when this was seen.
+
 ## 6. Suggested next exports, most useful first
 
 1. **Arrow and ▼ as native CapCut shapes** (`shapes`, polycon with
