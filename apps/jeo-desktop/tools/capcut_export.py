@@ -26,6 +26,18 @@ DRAFTS = os.path.join(os.environ.get("LOCALAPPDATA", ""), "CapCut", "User Data",
 OUT_DRAFTS = os.environ.get("JEO_CAPCUT_DRAFTS") or DRAFTS
 LEMON_MILK = os.path.join(os.environ.get("LOCALAPPDATA", ""), "Microsoft", "Windows", "Fonts", "LEMONMILK-Bold.otf")
 US = 1_000_000  # CapCut counts time in microseconds
+# A new draft is called "(VIDEO SCRIPT) <project name>": CapCut names its exported
+# video after the draft, and that is how the writer names finished videos.
+NAME_PREFIX = "(VIDEO SCRIPT) "
+# A small file put inside every draft this export writes. The name alone no
+# longer says a draft is ours (the writer may name their own that way), so this
+# file is what allows a draft to be replaced or skipped as a pattern.
+MARKER = "jeo-export.json"
+
+
+def is_ours(folder):
+    """True for a draft JEO Editor wrote: it has the marker file, or the old "JEO " name."""
+    return os.path.basename(folder).startswith("JEO ") or os.path.isfile(os.path.join(folder, MARKER))
 
 
 def new_id():
@@ -46,7 +58,7 @@ def find_pattern():
     candidates = []
     for name in os.listdir(DRAFTS):
         folder = os.path.join(DRAFTS, name)
-        if name.startswith("JEO "):
+        if is_ours(folder):
             continue  # never use our own exports as the pattern
         content = os.path.join(folder, "draft_content.json")
         meta = os.path.join(folder, "draft_meta_info.json")
@@ -86,9 +98,9 @@ def library():
     # the user's projects, plus the copies CapCut keeps of cloud projects
     folders = []
     for name in os.listdir(DRAFTS):
-        if name.startswith("JEO "):
-            continue
         folder = os.path.join(DRAFTS, name)
+        if is_ours(folder):
+            continue
         if name.startswith(".cloud_cache_") and os.path.isdir(folder):
             folders += [os.path.join(folder, inner) for inner in os.listdir(folder)]
         else:
@@ -745,11 +757,11 @@ def capcut_font_size(item):
 
 
 def unique_folder(name):
-    safe = "".join(ch for ch in name if ch not in '<>:"/\\|?*').strip() or "JEO export"
-    candidate = f"JEO {safe}"
+    safe = "".join(ch for ch in name if ch not in '<>:"/\\|?*').strip() or "export"
+    candidate = f"{NAME_PREFIX}{safe}"
     number = 2
     while os.path.exists(os.path.join(OUT_DRAFTS, candidate)):
-        candidate = f"JEO {safe} ({number})"
+        candidate = f"{NAME_PREFIX}{safe} ({number})"
         number += 1
     return candidate
 
@@ -892,6 +904,7 @@ def main():
     write("draft_content.json", content)
     write(os.path.join(timeline_dir, "draft_content.json"), content)
     write("draft_meta_info.json", meta)
+    write(MARKER, {"madeBy": "JEO Editor", "project": str(data.get("name", "")), "created": now})
     write(
         os.path.join("Timelines", "project.json"),
         {

@@ -221,8 +221,13 @@ when this was seen.
 
 ## 8. Ground rules (from the user)
 
-Never modify the user's real CapCut projects; JEO only adds new "JEO …"
-projects. Test projects JEO made are moved to `output\_capcut-test-drafts`.
+Never modify the user's real CapCut projects; JEO only adds new projects.
+From 28 Dec 2026 a new project is called `(VIDEO SCRIPT) <project name>` (before:
+`JEO <project name>`), because CapCut names its exported video after the project
+and that is how the user names finished videos. A project is known to be JEO's by
+the file `jeo-export.json` the export puts inside it (or by the old `JEO ` name);
+only such a project may be replaced or skipped as a pattern. Test projects JEO
+made are moved to `output\_capcut-test-drafts`.
 
 ## 9. Raw material (not in git: contains project names and PC paths)
 

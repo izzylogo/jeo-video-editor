@@ -441,7 +441,8 @@ function registerIpc() {
 			next = `${folderName} (${number})`;
 		}
 		return {
-			exists: Boolean(stat && stat.isDirectory()),
+			// "exists" means: one that JEO made, so it may be replaced
+			exists: Boolean(stat && stat.isDirectory() && isJeoDraft(folder)),
 			folderName,
 			nextName: next,
 			modified: stat ? stat.mtimeMs : null,
@@ -488,7 +489,7 @@ function registerIpc() {
 		if (mode === "replace") {
 			const folderName = capcutFolderName(data.name);
 			const oldFolder = path.join(capcutDraftsDir(), folderName);
-			if (fs.existsSync(oldFolder)) {
+			if (fs.existsSync(oldFolder) && isJeoDraft(oldFolder)) {
 				const stamp = new Date().toISOString().replace(/[:.]/g, "-").slice(0, 19);
 				const backupDir = path.join(OUTPUT_DIR, "_capcut-replaced");
 				const backup = path.join(backupDir, `${folderName} ${stamp}`);
@@ -913,10 +914,25 @@ function capcutDraftsDir() {
 	);
 }
 
-/** The folder name the export uses: "JEO <project name>" (same rule as capcut_export.py). */
+/**
+ * The folder name the export uses: "(VIDEO SCRIPT) <project name>" (same rule
+ * as capcut_export.py). CapCut names its exported video after the project, and
+ * that is how the writer names finished videos.
+ */
 function capcutFolderName(name) {
-	const safe = String(name || "").replace(/[<>:"/\\|?*]/g, "").trim() || "JEO export";
-	return `JEO ${safe}`;
+	const safe = String(name || "").replace(/[<>:"/\\|?*]/g, "").trim() || "export";
+	return `(VIDEO SCRIPT) ${safe}`;
+}
+
+/**
+ * True for a CapCut project JEO Editor wrote: it holds the marker file the
+ * export puts in, or has the old "JEO " name. Only such a project may ever be
+ * replaced; the writer's own projects are never touched, whatever their name.
+ */
+function isJeoDraft(folder) {
+	return (
+		path.basename(folder).startsWith("JEO ") || fs.existsSync(path.join(folder, "jeo-export.json"))
+	);
 }
 
 function isCapCutRunning() {
