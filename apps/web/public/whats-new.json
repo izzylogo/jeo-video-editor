@@ -1,5 +1,6 @@
 {
   "items": [
+    "The sound now plays in step with the picture in the editor: a clap or a hit is heard when you see it, not after. The sound was running up to a second behind, most of all right after pressing play (exported videos were not affected)",
     "Open in CapCut: the project is now called \"(VIDEO SCRIPT) <your project name>\" instead of \"JEO ...\", so the video CapCut exports already has your file name",
     "Open in CapCut: the triangle under a tag now always has Fill ticked, so it shows in CapCut (before, it went across with Fill off and was invisible until you ticked it)",
     "A new Claude chat can now start editing right away: the project's start-up instructions describe JEO Editor and its tools, and the tool list shows what each tool needs",

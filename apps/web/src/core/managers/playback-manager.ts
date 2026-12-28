@@ -4,6 +4,7 @@ import {
 	clampMediaTime,
 	type MediaTime,
 	mediaTimeFromSeconds,
+	mediaTimeToSeconds,
 	roundFrameTime,
 	ZERO_MEDIA_TIME,
 } from "@/wasm";
@@ -117,6 +118,22 @@ export class PlaybackManager {
 
 	getCurrentTime(): MediaTime {
 		return this.currentTime;
+	}
+
+	/**
+	 * JEO: where the playhead is right now, to the millisecond. The stored time
+	 * is rounded to a frame and only moves when the screen redraws, so it can be
+	 * a little behind. The sound lines itself up with this one, so a clap is
+	 * heard when it is seen.
+	 */
+	getExactTimeSeconds(): number {
+		if (!this.isPlaying) {
+			return mediaTimeToSeconds({ time: this.currentTime });
+		}
+		return (
+			mediaTimeToSeconds({ time: this.playbackStartTime }) +
+			(performance.now() - this.playbackStartWallTime) / 1000
+		);
 	}
 
 	/**

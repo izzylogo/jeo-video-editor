@@ -1,5 +1,4 @@
 import type { EditorCore } from "@/core";
-import { TICKS_PER_SECOND } from "@/wasm";
 import { clampRetimeRate, shouldMaintainPitch } from "@/retime/rate";
 import type { AudioClipSource } from "@/media/audio";
 import { createAudioContext, collectAudioClips } from "@/media/audio";
@@ -45,7 +44,6 @@ export class AudioManager {
 	private playbackSessionId = 0;
 	private lastIsPlaying = false;
 	private lastVolume = 1;
-	private playbackLatencyCompensationSeconds = 0;
 	private unsubscribers: Array<() => void> = [];
 
 	constructor(private editor: EditorCore) {
@@ -87,23 +85,21 @@ export class AudioManager {
 		if (isPlaying !== this.lastIsPlaying) {
 			this.lastIsPlaying = isPlaying;
 			if (isPlaying) {
-				void this.startPlayback({
-					time: this.editor.playback.getCurrentTime() / TICKS_PER_SECOND,
-				});
+				void this.startPlayback();
 			} else {
 				this.stopPlayback();
 			}
 		}
 	};
 
-	private handleSeek = (time: number): void => {
+	private handleSeek = (): void => {
 		if (this.editor.playback.getIsScrubbing()) {
 			this.stopPlayback();
 			return;
 		}
 
 		if (this.editor.playback.getIsPlaying()) {
-			void this.startPlayback({ time: time / TICKS_PER_SECOND });
+			void this.startPlayback();
 			return;
 		}
 
@@ -116,11 +112,14 @@ export class AudioManager {
 		// JEO: decoded source audio is kept (it only depends on the file), so
 		// editing the timeline doesn't force decoding every clip again.
 
+		// JEO: switch the sound on as soon as there is a timeline, not at the first
+		// press of play. A sound clock that has only just been switched on stands
+		// still for up to a second on a slow computer.
+		this.ensureAudioContext();
+
 		if (!this.editor.playback.getIsPlaying()) return;
 
-		void this.startPlayback({
-			time: this.editor.playback.getCurrentTime() / TICKS_PER_SECOND,
-		});
+		void this.startPlayback();
 	};
 
 	private ensureAudioContext(): AudioContext | null {
@@ -149,13 +148,12 @@ export class AudioManager {
 		return this.playbackStartTime + elapsed;
 	}
 
-	private async startPlayback({ time }: { time: number }): Promise<void> {
+	private async startPlayback(): Promise<void> {
 		const audioContext = this.ensureAudioContext();
 		if (!audioContext) return;
 
 		this.stopPlayback();
-		this.playbackSessionId++;
-		this.playbackLatencyCompensationSeconds = 0;
+		const sessionId = ++this.playbackSessionId;
 
 		const tracks = this.editor.scenes.getActiveScene().tracks;
 		const mediaAssets = this.editor.media.getAssets();
@@ -168,10 +166,11 @@ export class AudioManager {
 		}
 
 		this.clips = await collectAudioClips({ tracks, mediaAssets });
+		await this.waitForSoundClock({ audioContext });
 		if (!this.editor.playback.getIsPlaying()) return;
+		if (sessionId !== this.playbackSessionId) return;
 
-		this.playbackStartTime = time;
-		this.playbackStartContextTime = audioContext.currentTime;
+		this.lineUpWithPicture({ audioContext });
 
 		this.scheduleUpcomingClips();
 
@@ -180,6 +179,55 @@ export class AudioManager {
 				this.scheduleUpcomingClips();
 			}, this.scheduleIntervalMs);
 		}
+	}
+
+	/**
+	 * JEO: a sound clock that has only just been switched on stands still until
+	 * the speakers are really running. Wait for it (2 s at most), or everything
+	 * lined up against it comes out late.
+	 */
+	private async waitForSoundClock({
+		audioContext,
+	}: {
+		audioContext: AudioContext;
+	}): Promise<void> {
+		const giveUpAt = performance.now() + 2000;
+		while (performance.now() < giveUpAt) {
+			const stamp = audioContext.getOutputTimestamp();
+			if (audioContext.currentTime > 0 && (stamp.performanceTime ?? 0) > 0) {
+				return;
+			}
+			await new Promise((resolve) => setTimeout(resolve, 15));
+		}
+	}
+
+	/**
+	 * JEO: the picture runs on the computer's clock from the press of play; the
+	 * sound runs on the sound card's clock. Tie the two together here, at this
+	 * very moment, and take off the time the speakers need to play a sound, so a
+	 * clap is heard when it is seen and not after. (Before, the sound's start
+	 * was simply "now", taken after the sound had been got ready, so the sound
+	 * came out late by the getting-ready time plus the speakers' delay.)
+	 */
+	private lineUpWithPicture({
+		audioContext,
+	}: {
+		audioContext: AudioContext;
+	}): void {
+		const now = performance.now();
+		const stamp = audioContext.getOutputTimestamp();
+		const reported = (audioContext.baseLatency || 0) + (audioContext.outputLatency || 0);
+		// the moment of sound that is coming out of the speakers right now
+		let heardNow = audioContext.currentTime - Math.min(0.5, Math.max(0, reported));
+		const stampWall = stamp.performanceTime ?? 0;
+		if (stampWall > 0 && stamp.contextTime !== undefined) {
+			const measured = stamp.contextTime + (now - stampWall) / 1000;
+			const behind = audioContext.currentTime - measured;
+			if (behind >= 0 && behind <= 0.5) heardNow = measured;
+		}
+
+		this.playbackStartTime = this.editor.playback.getExactTimeSeconds();
+		this.playbackStartContextTime = heardNow;
 	}
 
 	private scheduleUpcomingClips(): void {
@@ -326,35 +374,31 @@ export class AudioManager {
 
 			const startTimestamp =
 				this.playbackStartContextTime +
-				this.playbackLatencyCompensationSeconds +
 				(timelineTime - this.playbackStartTime);
 
 			if (startTimestamp >= audioContext.currentTime) {
 				node.start(startTimestamp);
 				consecutiveDroppedBufferCount = 0;
 			} else {
-				const offset = audioContext.currentTime - startTimestamp;
+				// this piece of sound is ready too late: play what is left of it
+				const rate = node.playbackRate.value || 1;
+				const offset = (audioContext.currentTime - startTimestamp) * rate;
 				if (offset < buffer.duration) {
 					node.start(audioContext.currentTime, offset);
 					consecutiveDroppedBufferCount = 0;
 				} else {
+					// JEO: nothing left of it. Skip it and take the next piece; the
+					// sound catches up by itself. It is never pushed later than the
+					// picture (the old code moved all the sound up to 0.25 s later
+					// here, which is how a clap came after the clap). Only when it
+					// stays behind for over a second, jump ahead of the picture.
 					consecutiveDroppedBufferCount += 1;
-					if (consecutiveDroppedBufferCount >= 5) {
-						const nextCompensationSeconds = Math.max(
-							this.playbackLatencyCompensationSeconds,
-							Math.min(0.25, offset + 0.01),
-						);
-						if (
-							nextCompensationSeconds >
-							this.playbackLatencyCompensationSeconds + 0.001
-						) {
-							this.playbackLatencyCompensationSeconds = nextCompensationSeconds;
-						}
-						const resyncStartTime = this.getPlaybackTime();
+					if (consecutiveDroppedBufferCount >= 25) {
 						this.clipIterators.delete(clip.id);
+						void iterator.return();
 						void this.runClipIterator({
 							clip,
-							startTime: resyncStartTime,
+							startTime: this.getPlaybackTime() + 0.5,
 							sessionId,
 						});
 						return;
@@ -418,7 +462,6 @@ export class AudioManager {
 
 		const startTimestamp =
 			this.playbackStartContextTime +
-			this.playbackLatencyCompensationSeconds +
 			(effectiveStartTime - this.playbackStartTime);
 		const clipOffset = effectiveStartTime - clipStart;
 		let actualStartTimestamp = startTimestamp;
