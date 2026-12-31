@@ -741,17 +741,35 @@ const APP_TOOLS = [
 ];
 
 function waitForEditor({ id, timeoutMs = 45000 }) {
-	// a project is ready when the editor says it is the active one
+	// a project is ready when the editor says it is the active one AND the page
+	// is at its address (a new project is active before its page has loaded)
 	const script = `(async () => {
 		const until = Date.now() + ${timeoutMs};
 		while (Date.now() < until) {
 			const active = window.__jeoEditor?.project?.getActiveOrNull?.();
-			if (active && active.metadata.id === ${JSON.stringify(id)} && window.__jeoControl) return true;
+			if (active && active.metadata.id === ${JSON.stringify(id)} && window.__jeoControl && location.pathname === ${JSON.stringify(`/editor/${id}`)}) return true;
 			await new Promise((r) => setTimeout(r, 300));
 		}
 		return false;
 	})()`;
 	return mainWindow.webContents.executeJavaScript(script, true).catch(() => false);
+}
+
+/**
+ * Loads a project's page in the main window. Call it only after saving: the
+ * page's "unsaved changes" guard would otherwise cancel the load without a
+ * word, leaving the old address under the new project (its tab then hangs).
+ */
+async function loadProjectPage(id) {
+	const contents = mainWindow.webContents;
+	const leaveAnyway = (event) => event.preventDefault(); // = ignore the guard
+	contents.on("will-prevent-unload", leaveAnyway);
+	try {
+		// the page may redirect itself while loading; waitForEditor is the check
+		await mainWindow.loadURL(`${APP_URL}/editor/${id}`).catch(() => {});
+	} finally {
+		contents.removeListener("will-prevent-unload", leaveAnyway);
+	}
 }
 
 async function callAppTool(tool, args, project = null) {
@@ -771,8 +789,7 @@ async function callAppTool(tool, args, project = null) {
 		if (!match) return { ok: false, error: `No project matches. Projects: ${projects.map((p) => p.name).join(", ")}` };
 		if (match.id === activeId) return { ok: true, result: { opened: match.name, id: match.id, alreadyOpen: true } };
 		await run(`(async () => { try { await window.__jeoEditor?.project?.saveCurrentProject?.(); } catch {} })()`).catch(() => {});
-		// the page may redirect itself while loading; what counts is the check below
-		await mainWindow.loadURL(`http://localhost:${PORT}/editor/${match.id}`).catch(() => {});
+		await loadProjectPage(match.id);
 		const ready = await waitForEditor({ id: match.id });
 		return ready
 			? { ok: true, result: { opened: match.name, id: match.id } }
@@ -783,7 +800,7 @@ async function callAppTool(tool, args, project = null) {
 		await run(`(async () => { try { await window.__jeoEditor?.project?.saveCurrentProject?.(); } catch {} })()`).catch(() => {});
 		const id = await run(`(async () => window.__jeoEditor ? await window.__jeoEditor.project.createNewProject({ name: ${JSON.stringify(name)} }) : null)()`).catch(() => null);
 		if (!id) return { ok: false, error: "The editor could not create a project. Is its window showing the editor or the projects page?" };
-		await mainWindow.loadURL(`http://localhost:${PORT}/editor/${id}`).catch(() => {});
+		await loadProjectPage(id);
 		const ready = await waitForEditor({ id });
 		return ready ? { ok: true, result: { created: name, id } } : { ok: false, error: "The new project did not finish opening in time." };
 	}

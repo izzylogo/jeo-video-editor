@@ -1,5 +1,6 @@
 {
   "items": [
+    "Fixed: clicking a project tab could hang with a spinner that never stopped, and then no other tab would open. It happened after Claude had made a new project for you from a chat",
     "The sound now plays in step with the picture in the editor: a clap or a hit is heard when you see it, not after. The sound was running up to a second behind, most of all right after pressing play (exported videos were not affected)",
     "Open in CapCut: the project is now called \"(VIDEO SCRIPT) <your project name>\" instead of \"JEO ...\", so the video CapCut exports already has your file name",
     "Open in CapCut: the triangle under a tag now always has Fill ticked, so it shows in CapCut (before, it went across with Fill off and was invisible until you ticked it)",
